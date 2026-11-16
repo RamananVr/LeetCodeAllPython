@@ -78,9 +78,9 @@ All sub-arrays have even sum and the answer is 0.
 
 We define an array $\textit{cnt}$ of length 2 as a counter, where $\textit{cnt}[0]$ and $\textit{cnt}[1]$ represent the number of subarrays with even and odd prefix sums, respectively. Initially, $\textit{cnt}[0] = 1$ and $\textit{cnt}[1] = 0$.
 
-Next, we maintain the current prefix sum $s$, initially $s = 0$.
+Next, we maintain the parity $s$ of the current prefix sum, initially $s = 0$.
 
-Traverse the array $\textit{arr}$, for each element $x$ encountered, add the value of $x$ to $s$, then based on the parity of $s$, add the value of $\textit{cnt}[s \mod 2 \oplus 1]$ to the answer, and then increment the value of $\textit{cnt}[s \mod 2]$ by 1.
+Traverse the array $\textit{arr}$. For each element $x$, update $s$ to $(s + x) \mod 2$, add $\textit{cnt}[s \oplus 1]$ to the answer, and then increment $\textit{cnt}[s]$ by $1$.
 
 After the traversal, we get the answer. Note the modulo operation for the answer.
 
@@ -93,13 +93,13 @@ The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is 
 ```python
 class Solution:
     def numOfSubarrays(self, arr: list[int]) -> int:
-        mod = 10**9 + 7
         cnt = [1, 0]
         ans = s = 0
+        mod = 10**9 + 7
         for x in arr:
-            s += x
-            ans = (ans + cnt[s & 1 ^ 1]) % mod
-            cnt[s & 1] += 1
+            s = (s + x) % 2
+            ans = (ans + cnt[s ^ 1]) % mod
+            cnt[s] += 1
         return ans
 ```
 

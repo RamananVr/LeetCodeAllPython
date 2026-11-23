@@ -103,11 +103,11 @@ class Solution:
 
 In Solution 1, we concatenated the strings in the two arrays into two new strings, which has additional space overhead. We can also directly traverse the two arrays and compare the characters one by one.
 
-We use two pointers $i$ and $j$ to point to the two string arrays, and another two pointers $x$ and $y$ to point to the corresponding characters in the strings. Initially, $i = j = x = y = 0$.
+Use $\textit{i1}$ and $\textit{j1}$ for the current word and character of $\textit{word1}$, and $\textit{i2}$ and $\textit{j2}$ for the corresponding position in $\textit{word2}$. Initially, $\textit{i1}=\textit{j1}=\textit{i2}=\textit{j2}=0$.
 
-Each time we compare $\textit{word1}[i][x]$ and $\textit{word2}[j][y]$. If they are not equal, we directly return `false`. Otherwise, we increment $x$ and $y$ by $1$. If $x$ or $y$ exceeds the length of the corresponding string, we increment the corresponding string pointer $i$ or $j$ by $1$, and then reset $x$ and $y$ to $0$.
+Compare $\textit{word1}[\textit{i1}][\textit{j1}]$ with $\textit{word2}[\textit{i2}][\textit{j2}]$. If they differ, return `false`. Otherwise increment $\textit{j1}$. When it reaches the end of the current word, increment $\textit{i1}$ and set $\textit{j1}$ to $0$. Advance $\textit{j2}$ and $\textit{i2}$ in the same way.
 
-If both string arrays are traversed, we return `true`, otherwise, we return `false`.
+Return `true` when both arrays have been fully traversed, and `false` otherwise.
 
 The time complexity is $O(m)$, and the space complexity is $O(1)$, where $m$ is the total length of the strings in the arrays.
 
@@ -118,16 +118,17 @@ The time complexity is $O(m)$, and the space complexity is $O(1)$, where $m$ is 
 ```python
 class Solution:
     def arrayStringsAreEqual(self, word1: list[str], word2: list[str]) -> bool:
-        i = j = x = y = 0
-        while i < len(word1) and j < len(word2):
-            if word1[i][x] != word2[j][y]:
+        i1 = j1 = i2 = j2 = 0
+        while i1 < len(word1) and i2 < len(word2):
+            if word1[i1][j1] != word2[i2][j2]:
                 return False
-            x, y = x + 1, y + 1
-            if x == len(word1[i]):
-                x, i = 0, i + 1
-            if y == len(word2[j]):
-                y, j = 0, j + 1
-        return i == len(word1) and j == len(word2)
+            j1 += 1
+            if j1 == len(word1[i1]):
+                i1, j1 = i1 + 1, 0
+            j2 += 1
+            if j2 == len(word2[i2]):
+                i2, j2 = i2 + 1, 0
+        return i1 == len(word1) and i2 == len(word2)
 ```
 
 <!-- tabs:end -->

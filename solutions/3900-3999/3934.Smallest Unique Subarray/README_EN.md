@@ -204,4 +204,57 @@ class Solution:
 
 <!-- solution:end -->
 
+<!-- solution:start -->
+
+### Solution 2: Binary Search + Binary Lifting
+
+<!-- thinking:start -->
+
+> **Thinking**
+>
+> $n$ can be $10^5$, and a rolling hash can collide. The minimal unique length is still monotone, so the search is still over the length, but each test has to compare windows exactly.
+>
+> A window of length $2^k$ is the pair of two windows of length $2^{k-1}$. Any window of length $L$ is covered by its first $2^k$ elements and its last $2^k$ elements, where $k=\lfloor\log_2 L\rfloor$.
+>
+> Equal ids on both pieces mean the whole windows are equal. Number the windows from short to long, then count how many times each pair occurs while binary searching the length.
+
+<!-- thinking:end -->
+
+Let $\textit{names}[k][i]$ be the id of the subarray that starts at $i$ and has length $2^k$. Level $0$ is $\textit{nums}$ itself. Level $k+1$ pairs $\textit{names}[k][i]$ with $\textit{names}[k][i+2^k]$ and gives equal pairs the same id. The loop stops once $2\cdot\textit{half}>n$, because a longer block no longer fits.
+
+Binary search the minimal length over $[1, n]$. For a length $L$, let $k=\lfloor\log_2 L\rfloor$. The window starting at $i$ is determined by $\textit{names}[k][i]$ and $\textit{names}[k][i+L-2^k]$: those are its first $2^k$ elements and its last $2^k$ elements, and together they cover the window. Count the pairs. A pair that occurs once means this length works, so the search moves left; otherwise it moves right.
+
+The time complexity is $O(n\log^2 n)$, and the space complexity is $O(n\log n)$.
+
+<!-- tabs:start -->
+
+#### Python3
+
+```python
+class Solution:
+    def smallestUniqueSubarray(self, nums: list[int]) -> int:
+        n = len(nums)
+        names = [nums]  # names[k][i] same for equal windows nums[i:i + 2**k]
+        for k in range(n.bit_length() - 1):  # blocks of 2, 4, 8, ... while they fit
+            ids = {}  # pair of halves -> number of the whole window
+            names.append(
+                [
+                    ids.setdefault(pair, len(ids))
+                    for pair in zip(names[k], names[k][2**k :])
+                ]
+            )
+
+        def found(length):  # is some window of this length unique?
+            k = (
+                length.bit_length() - 1
+            )  # its first 2**k elements and its last 2**k cover it
+            return 1 in Counter(zip(names[k], names[k][length - 2**k :])).values()
+
+        return bisect_left(range(1, n), True, key=found) + 1
+```
+
+<!-- tabs:end -->
+
+<!-- solution:end -->
+
 <!-- problem:end -->

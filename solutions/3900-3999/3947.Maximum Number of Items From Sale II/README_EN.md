@@ -87,26 +87,71 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Greedy
 
 <!-- thinking:start -->
 
 > **Thinking**
 >
-> Compared with part I, both the number of items and the budget are huge, so knapsack is gone. Free gifts follow divisibility and each $\textit{factor}$ is at most $n$, so multiples can count how many types a factor unlocks.
+> $n$ reaches $10^5$ and the budget reaches $10^9$, so a knapsack over the budget does not fit.
 >
-> The shape of an optimum is still “one paid trigger plus leftover budget on the cheapest item”. Each candidate first item’s gift count must be obtained in near-linear time and compared against its price.
+> Buying one item can unlock at most one other item whose factor it divides, and each ordered pair can be used only once. The number of gifts one item can trigger is therefore the number of item types whose factor is a multiple of its factor, minus one.
 >
-> This directory has no implemented solution yet; the walkthrough stops at replacing the knapsack by a multiples count.
+> One purchase plus one gift yields two items, and that is worthwhile only when the price is strictly less than the cost of two cheapest items. Cheaper pairs are better, so the candidates are taken in increasing price order.
+>
+> Count every factor's gift quota by enumerating multiples, then sort by price. If the current quota cannot be filled, the remaining budget cannot pay for an equally expensive or costlier pair, so the scan stops and the rest of the budget buys the cheapest item.
 
 <!-- thinking:end -->
+
+Buying an item whose factor is $f$ can earn one free item: the two items are different types, $f$ divides the other factor, and each ordered pair is used at most once. Let $\textit{freq}[f]$ be the number of item types whose factor equals $f$, and let $\textit{divCount}[f]$ be the number whose factor is a multiple of $f$. An item of factor $f$ yields at most $\textit{divCount}[f]-1$ gifts. $\textit{divCount}$ is filled by enumerating multiples.
+
+Let $p_{\min}$ be the lowest price. Paying $p$ for one item and receiving one gift produces two items. Buying two copies of the cheapest item costs $2p_{\min}$. Only items with $p<2p_{\min}$ and a positive gift quota are useful, and they are bought in increasing order of $p$. If the current quota is $g$, buy $t=\min(g,\lfloor\textit{budget}/p\rfloor)$ copies, add $2t$ to the answer, and subtract $tp$ from the budget. When $t<g$, the remaining budget is less than $p$. Later items are no cheaper, so the scan stops. The leftover budget is spent on items of price $p_{\min}$.
+
+The time complexity is $O(n\log n)$, and the space complexity is $O(n)$, where $n$ is the number of item types.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
+        n = len(items)
+        freq = [0] * (n + 1)
+        min_price = float('inf')
 
+        for factor, price in items:
+            freq[factor] += 1
+            if price < min_price:
+                min_price = price
+
+        div_count = [0] * (n + 1)
+        for f in range(1, n + 1):
+            if freq[f]:
+                for m in range(f, n + 1, f):
+                    div_count[f] += freq[m]
+
+        sorted_items = sorted((price, div_count[factor] - 1) for factor, price in items)
+
+        ans = 0
+        rem = budget
+        limit = 2 * min_price
+
+        for price, gain in sorted_items:
+            if price >= limit:
+                break
+            if gain <= 0:
+                continue
+
+            can_buy = min(gain, rem // price)
+            ans += can_buy * 2
+            rem -= can_buy * price
+
+            if can_buy < gain:
+                break
+
+        ans += rem // min_price
+        return ans
 ```
 
 <!-- tabs:end -->

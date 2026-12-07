@@ -80,24 +80,58 @@ end<sub>1</sub> = 1 == 1 = start<sub>2</sub>
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Eulerian Path
 
 <!-- thinking:start -->
 
 > **Thinking**
 >
-> Pairs must chain, i.e. an Eulerian path in the directed graph of edges $\textit{start} \to \textit{end}$. Hierholzer runs in linear time for $m \le 10^5$. Start at a vertex with out-degree one higher than in-degree, else anywhere.
+> $m$ reaches $10^5$, so permuting the pairs and checking the chain does not fit.
 >
-> Push edges in postorder and reverse to obtain the arrangement. The code tabs are empty; the reasoning is the Eulerian-path construction.
+> A valid arrangement uses every directed edge once. The cost is finding that order.
+>
+> Each pair $[u,v]$ is an edge from $u$ to $v$, and such a path is guaranteed. The vertex whose out-degree is one more than its in-degree is the only start. If every vertex is balanced, any vertex with an outgoing edge works, and the code uses $\textit{pairs}[0][0]$.
+>
+> Unused outgoing edges therefore stay in adjacency lists. Hierholzer pops an edge, finishes the recursive walk, and records the edge on the way back. The answer is reversed once, because a dead end must be written before the walk returns to the branch.
 
 <!-- thinking:end -->
+
+Treat each pair as a directed edge and count the in-degree of every vertex. Scan the vertices that have outgoing edges. If some vertex has out-degree equal to its in-degree plus $1$, it is the start. Otherwise the start stays $\textit{pairs}[0][0]$.
+
+Depth-first search from the start. While the current vertex still has an unused outgoing edge $(u,v)$, pop it, visit $v$ first, then append the edge. After the search the list is the reverse of the Eulerian path, so reverse it.
+
+The time complexity is $O(m)$, and the space complexity is $O(m)$, where $m$ is the length of $\textit{pairs}$.
 
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def validArrangement(self, pairs: list[list[int]]) -> list[list[int]]:
+        g = defaultdict(list)
+        indeg = defaultdict(int)
+        for u, v in pairs:
+            g[u].append(v)
+            indeg[v] += 1
 
+        start = pairs[0][0]
+        for u, vs in g.items():
+            if len(vs) == indeg[u] + 1:
+                start = u
+                break
+
+        ans = []
+
+        def dfs(u: int):
+            while len(g[u]):
+                v = g[u].pop()
+                dfs(v)
+                ans.append((u, v))
+
+        dfs(start)
+        ans.reverse()
+        return ans
 ```
 
 <!-- tabs:end -->

@@ -184,7 +184,7 @@ tags:
 
 <!-- solution:start -->
 
-### Solution 1
+### Solution 1: Square-Free Kernel and DFS
 
 <!-- thinking:start -->
 
@@ -194,12 +194,64 @@ tags:
 
 <!-- thinking:end -->
 
+The product of two positive integers is a perfect square if and only if the two numbers have the same square-free kernel. Factor $x$ and keep only the primes with odd exponents; their product is the kernel of $x$. A perfect square has kernel $1$.
+
+Sieve the least prime factor of every integer in $[1, M]$, where $M = 10^5$. Then factor $\textit{nums}[i]$ by that table, multiply in each prime whose exponent is odd, and write the kernel back to $\textit{nums}[i]$.
+
+Each edge is undirected, so the adjacency list stores both directions. Depth-first search from root $0$ keeps a hash map $\textit{freq}$ of how many times each kernel appears on the path from the root. On entering node $i$, $\textit{freq}[\textit{nums}[i]]$ ancestors already on the path form a perfect square with $\textit{nums}[i]$, so add that count to the answer and then increment the kernel's count. Decrement it after the subtree is finished. The depth can be $n$, which overflows a recursive call stack, so an explicit stack simulates entry and backtracking.
+
+The time complexity is $O(M \log \log M + n \log M)$ and the space complexity is $O(M + n)$, where $n$ is the number of nodes and $M$ is the upper bound of $\textit{nums}[i]$.
+
 <!-- tabs:start -->
 
 #### Python3
 
 ```python
+class Solution:
+    def sumOfAncestors(self, n: int, edges: list[list[int]], nums: list[int]) -> int:
+        m = 100000
+        spf = list(range(m + 1))
+        i = 2
+        while i * i <= m:
+            if spf[i] == i:
+                for j in range(i * i, m + 1, i):
+                    if spf[j] == j:
+                        spf[j] = i
+            i += 1
 
+        def shrink(x: int) -> int:
+            res = 1
+            while x > 1:
+                p = spf[x]
+                cnt = 0
+                while x % p == 0:
+                    x //= p
+                    cnt += 1
+                if cnt % 2:
+                    res *= p
+            return res
+
+        for i in range(n):
+            nums[i] = shrink(nums[i])
+        g = [[] for _ in range(n)]
+        for a, b in edges:
+            g[a].append(b)
+            g[b].append(a)
+        freq = Counter()
+        ans = 0
+        stk = [(0, -1, 0)]
+        while stk:
+            i, fa, state = stk.pop()
+            if state == 0:
+                ans += freq[nums[i]]
+                freq[nums[i]] += 1
+                stk.append((i, fa, 1))
+                for j in g[i]:
+                    if j != fa:
+                        stk.append((j, i, 0))
+            else:
+                freq[nums[i]] -= 1
+        return ans
 ```
 
 <!-- tabs:end -->
